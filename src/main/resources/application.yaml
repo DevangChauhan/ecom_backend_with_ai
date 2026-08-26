@@ -1,3 +1,102 @@
 spring:
   application:
-    name: ecom_backend_with_ai
+    name: e-commerce-backend
+
+  # No spring.datasource here on purpose: spring-boot-docker-compose reads compose.yaml
+  # and the pgvector service carries the postgres service-connection label, so the url,
+  # username and password are injected at startup. Outside Docker, override with the
+  # SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD environment variables.
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  mail:
+    host: ${MAIL_HOST:sandbox.smtp.mailtrap.io}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:your-mailtrap-username}
+    password: ${MAIL_PASSWORD:your-mailtrap-password}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:not-configured}
+            client-secret: ${GITHUB_CLIENT_SECRET:not-configured}
+            scope:
+              - user:email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            client-name: GitHub
+
+  main:
+    allow-bean-definition-overriding: false
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-openai-api-key}
+      chat:
+        model: gpt-4o
+      embedding:
+        model: text-embedding-3-small
+      image:
+        model: gpt-image-1
+
+    # Sibling of `openai`, not nested under it. The store creates the vector and hstore
+    # extensions and the vector_store table itself when initialize-schema is true.
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        schema-name: public
+        table-name: vector_store
+        id-type: TEXT
+
+server:
+  port: ${PORT:8080}
+
+management:
+  # Dormant until spring-boot-starter-actuator is on the classpath. Kept because the
+  # placeholder Mailtrap credentials below would otherwise report the app as DOWN.
+  health:
+    mail:
+      enabled: false
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-local-jwt-secret-change-me-32bytes-min}
+    issuer: telusko-auth
+    access-minutes: 30
+    refresh-days: 7
+
+app:
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:3000,http://localhost:5173}
+
+  oauth2:
+    redirect-url: http://localhost:8080/oauth2/test-success
+
+  frontend:
+    base-url: ${FRONTEND_URL_BASE:http://localhost:5173}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:your-cloud-name}
+  api-key: ${CLOUDINARY_API_KEY:your-api-key}
+  api-secret: ${CLOUDINARY_API_SECRET:your-api-secret}
+  folder: ${CLOUDINARY_FOLDER:your-folder-name}
+
+razorpay:
+  api:
+    key: ${RAZORPAY_KEY_ID:your-razorpay-api-key}
+    secret: ${RAZORPAY_KEY_SECRET:your-razorpay-api-secret}
