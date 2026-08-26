@@ -12,7 +12,7 @@ Needs a PostgreSQL running on this machine. Create the database once:
 CREATE DATABASE devskillslearning;
 ```
 
-Then check that the url, username and password at the top of `application.yml` match your
+Then check that the url, username and password at the top of `application.yaml` match your
 own Postgres, and start the app:
 
 ```bash
@@ -25,7 +25,7 @@ Tables are created by Hibernate (`ddl-auto=update`), so there is no schema to im
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Health: `http://localhost:8080/actuator/health`
 
-Cloudinary, Mailtrap, Razorpay and GitHub OAuth credentials live in `application.yml` and
+Cloudinary, Mailtrap, Razorpay and GitHub OAuth credentials live in `application.yaml` and
 can be overridden with environment variables. The app starts and the catalog works whatever they
 are set to; product image upload, verification emails and online payment need real keys.
 
